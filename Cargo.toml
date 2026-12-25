@@ -1,0 +1,31 @@
+[package]
+name = "ix-module"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Rust library for the IX module contract."
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/agent-ix/ix-module"
+publish = false
+
+[lib]
+name = "ix_module"
+path = "src/lib.rs"
+
+[dependencies]
+ix-trace-rs = { git = "https://github.com/agent-ix/ix-trace-rs", rev = "3eebaa4fc9c3366bd0a51fdc2d993f5ebada0bd6" }
+semver = { version = "1", features = ["serde"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+thiserror = "2"
+toml = "1"
+url = "2"
+
+[dev-dependencies]
+jsonschema = { version = "0.55", default-features = false }
+schemars = "1.2"
+tempfile = "3"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

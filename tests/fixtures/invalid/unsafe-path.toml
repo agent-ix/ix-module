@@ -1,0 +1,10 @@
+manifest_version = 1
+id = "sample/simple"
+version = "1.0.0"
+
+[compatibility]
+host = "^1.0"
+
+[[servers]]
+name = "service"
+start = { entrypoint = "../outside", mode = "passthrough" }

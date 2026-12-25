@@ -1,0 +1,13 @@
+manifest_version = 1
+id = "sample/simple"
+version = "1.0.0"
+
+[compatibility]
+host = "^1.0"
+
+[[commands]]
+root = "simple"
+routes = [
+  { path = [], help = "Run a simple module", executable = { entrypoint = "bin/run", mode = "passthrough" } },
+  { path = ["view"], help = "View module output", executable = { entrypoint = "bin/run", mode = "passthrough" } },
+]

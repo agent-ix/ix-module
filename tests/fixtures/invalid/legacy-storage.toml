@@ -1,0 +1,7 @@
+manifest_version = 1
+id = "sample/simple"
+version = "1.0.0"
+storage_namespace = "core"
+
+[compatibility]
+host = "^1.0"

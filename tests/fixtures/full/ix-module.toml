@@ -1,0 +1,90 @@
+manifest_version = 1
+id = "agent-ix/demo-tools"
+version = "1.2.3"
+
+[compatibility]
+host = ">=1.2, <2"
+protocols = [1, 2]
+platforms = ["linux/x86_64", "macos/aarch64"]
+
+[[commands]]
+root = "demo"
+
+[[commands.routes]]
+path = ["inspect"]
+help = "Inspect a workspace"
+executable = { entrypoint = "bin/demo", mode = "structured" }
+requires_config = ["endpoint"]
+requires_secrets = ["service-token"]
+
+[[commands.routes.arguments]]
+name = "workspace"
+kind = "positional"
+help = "Workspace directory"
+required = true
+completion = { kind = "directory" }
+
+[[commands.routes.arguments]]
+name = "format"
+kind = "option"
+short = "f"
+help = "Output format"
+completion = { kind = "values", values = ["text", "json"] }
+
+[[commands.routes.arguments]]
+name = "verbose"
+kind = "flag"
+short = "v"
+help = "Show extra detail"
+
+[[commands.routes]]
+path = ["export"]
+help = "Export a workspace"
+executable = { entrypoint = "bin/demo", mode = "passthrough" }
+
+[[servers]]
+name = "demo-service"
+start = { entrypoint = "bin/server", mode = "passthrough" }
+requires_config = ["endpoint"]
+requires_secrets = ["service-token"]
+
+[[profiles]]
+name = "workspace"
+members = [
+  { module = "agent-ix/demo-tools", kind = "server", name = "demo-service" },
+  { module = "agent-ix/demo-tools", kind = "element", name = "starter" },
+  { module = "partner/extra-tools", kind = "command", name = "extra" },
+]
+
+[[elements]]
+name = "starter"
+repository = "https://example.com/agent-ix/starter.git"
+revision = "0123456789abcdef0123456789abcdef01234567"
+directory = "templates/starter"
+
+[[bundles]]
+name = "starter-kit"
+members = [
+  { module = "agent-ix/demo-tools", kind = "profile", name = "workspace" },
+  { module = "agent-ix/demo-tools", kind = "command", name = "demo" },
+]
+
+[[config]]
+name = "endpoint"
+kind = "string"
+
+[[config]]
+name = "use-cache"
+kind = "boolean"
+
+[[config]]
+name = "port"
+kind = "integer"
+
+[[config]]
+name = "timeout"
+kind = "float"
+
+[[secrets]]
+name = "service-token"
+description = "Credential for the demo service"

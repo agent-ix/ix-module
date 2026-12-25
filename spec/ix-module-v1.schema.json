@@ -1,0 +1,573 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ModuleManifest",
+  "description": "Static declarations read by the host and written by module authors.",
+  "type": "object",
+  "properties": {
+    "bundles": {
+      "description": "Bundles collecting contributions for selection.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/BundleContribution"
+      }
+    },
+    "commands": {
+      "description": "Command contributions, each claiming one root.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CommandContribution"
+      }
+    },
+    "compatibility": {
+      "description": "Runtime compatibility declared by the author.",
+      "$ref": "#/$defs/Compatibility"
+    },
+    "config": {
+      "description": "Typed configuration keys in the derived module namespace.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ConfigDeclaration"
+      }
+    },
+    "elements": {
+      "description": "Templates pinned to repository revisions.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ElementContribution"
+      }
+    },
+    "id": {
+      "description": "Qualified publisher and module name.",
+      "$ref": "#/$defs/ModuleId"
+    },
+    "manifest_version": {
+      "description": "Wire format version, independent of module and protocol versions.",
+      "type": "integer",
+      "const": 1
+    },
+    "profiles": {
+      "description": "Profiles selecting other contributions.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ProfileContribution"
+      }
+    },
+    "secrets": {
+      "description": "Secret names scoped to the derived module namespace.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/SecretDeclaration"
+      }
+    },
+    "servers": {
+      "description": "Servers with an explicitly selectable start target.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/ServerContribution"
+      }
+    },
+    "version": {
+      "description": "Release version of the module artifact.",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "manifest_version",
+    "id",
+    "version",
+    "compatibility"
+  ],
+  "$defs": {
+    "Argument": {
+      "description": "Static argument metadata available to help and completion.",
+      "type": "object",
+      "properties": {
+        "completion": {
+          "description": "Static completion hints for argument values.",
+          "$ref": "#/$defs/Completion"
+        },
+        "help": {
+          "description": "Single-line help for this argument.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "How the argument consumes values.",
+          "$ref": "#/$defs/ArgumentKind"
+        },
+        "name": {
+          "description": "Positional label or long option name without a leading dash.",
+          "type": "string"
+        },
+        "repeatable": {
+          "description": "Whether the caller may supply multiple values or occurrences.",
+          "type": "boolean",
+          "default": false
+        },
+        "required": {
+          "description": "Whether the caller must supply this argument.",
+          "type": "boolean",
+          "default": false
+        },
+        "short": {
+          "description": "Single ASCII letter for an option or flag short form.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind",
+        "help"
+      ]
+    },
+    "ArgumentKind": {
+      "description": "Value consumption for a command argument.",
+      "oneOf": [
+        {
+          "description": "Bare positional value.",
+          "type": "string",
+          "const": "positional"
+        },
+        {
+          "description": "Named option taking a value.",
+          "type": "string",
+          "const": "option"
+        },
+        {
+          "description": "Named switch with no value.",
+          "type": "string",
+          "const": "flag"
+        }
+      ]
+    },
+    "BundleContribution": {
+      "description": "A named bundle composed of commands, servers, elements and profiles.",
+      "type": "object",
+      "properties": {
+        "members": {
+          "description": "Contributions selected by the bundle.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContributionRef"
+          }
+        },
+        "name": {
+          "description": "Name used by contribution references.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "members"
+      ]
+    },
+    "CommandContribution": {
+      "description": "Routes owned by one command-root claim.",
+      "type": "object",
+      "properties": {
+        "root": {
+          "description": "Root command name.",
+          "type": "string"
+        },
+        "routes": {
+          "description": "Executable leaves below the root.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CommandRoute"
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "root",
+        "routes"
+      ]
+    },
+    "CommandRoute": {
+      "description": "Static metadata for one executable route.",
+      "type": "object",
+      "properties": {
+        "arguments": {
+          "description": "Arguments in their help and positional parsing order.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Argument"
+          }
+        },
+        "executable": {
+          "description": "How to start and speak to the target.",
+          "$ref": "#/$defs/Executable"
+        },
+        "help": {
+          "description": "Single-line help for this route.",
+          "type": "string"
+        },
+        "path": {
+          "description": "Segments relative to the claimed root. Use an empty list for the root itself.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires_config": {
+          "description": "Names of config keys required by the route.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires_secrets": {
+          "description": "Names of secrets required by the route.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "help",
+        "executable"
+      ]
+    },
+    "Compatibility": {
+      "description": "Host versions, platforms and structured protocol majors accepted by a module.",
+      "type": "object",
+      "properties": {
+        "host": {
+          "description": "SemVer requirement for the running host.",
+          "type": "string"
+        },
+        "platforms": {
+          "description": "Allowed `os/arch` pairs. An empty list admits all platforms.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "protocols": {
+          "description": "Structured protocol major versions understood by the module.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "integer",
+            "format": "uint32",
+            "minimum": 1
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "host"
+      ]
+    },
+    "Completion": {
+      "description": "Static completion for an argument with values.",
+      "oneOf": [
+        {
+          "description": "File path completion.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "file"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Directory path completion.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "directory"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ]
+        },
+        {
+          "description": "Suggest a fixed list of literal values.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "values"
+            },
+            "values": {
+              "description": "Allowed completion suggestions.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "values"
+          ]
+        }
+      ]
+    },
+    "ConfigDeclaration": {
+      "description": "Config key declared in the module's derived namespace.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Scalar accepted for this key.",
+          "$ref": "#/$defs/ConfigKind"
+        },
+        "name": {
+          "description": "Config key name.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "kind"
+      ]
+    },
+    "ConfigKind": {
+      "description": "Scalar types available for module config.",
+      "oneOf": [
+        {
+          "description": "UTF-8 text.",
+          "type": "string",
+          "const": "string"
+        },
+        {
+          "description": "Boolean true or false.",
+          "type": "string",
+          "const": "boolean"
+        },
+        {
+          "description": "Signed integer.",
+          "type": "string",
+          "const": "integer"
+        },
+        {
+          "description": "Floating-point number.",
+          "type": "string",
+          "const": "float"
+        }
+      ]
+    },
+    "ContributionKind": {
+      "description": "Contribution categories selectable by profiles and bundles.",
+      "oneOf": [
+        {
+          "description": "Command root.",
+          "type": "string",
+          "const": "command"
+        },
+        {
+          "description": "Server name.",
+          "type": "string",
+          "const": "server"
+        },
+        {
+          "description": "Element name.",
+          "type": "string",
+          "const": "element"
+        },
+        {
+          "description": "Profile name.",
+          "type": "string",
+          "const": "profile"
+        }
+      ]
+    },
+    "ContributionRef": {
+      "description": "A contribution to resolve against a qualified module identity.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "description": "Contribution category to resolve.",
+          "$ref": "#/$defs/ContributionKind"
+        },
+        "module": {
+          "description": "Publisher and module name of the owner.",
+          "$ref": "#/$defs/ModuleId"
+        },
+        "name": {
+          "description": "Contribution name in that category, or command root.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "module",
+        "kind",
+        "name"
+      ]
+    },
+    "DispatchMode": {
+      "description": "Interaction mode declared by the executable author.",
+      "oneOf": [
+        {
+          "description": "Direct invocation using native arguments and inherited streams.",
+          "type": "string",
+          "const": "passthrough"
+        },
+        {
+          "description": "Versioned structured invocation.",
+          "type": "string",
+          "const": "structured"
+        }
+      ]
+    },
+    "ElementContribution": {
+      "description": "Repository template pinned for explicit selection.",
+      "type": "object",
+      "properties": {
+        "directory": {
+          "description": "Template directory within the pinned repository.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name used by contribution references.",
+          "type": "string"
+        },
+        "repository": {
+          "description": "HTTPS or SSH repository URL.",
+          "type": "string"
+        },
+        "revision": {
+          "description": "Full lowercase Git object ID of the template revision.",
+          "type": "string",
+          "pattern": "^(?:[0-9a-f]{40}|[0-9a-f]{64})$"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "repository",
+        "revision"
+      ]
+    },
+    "Executable": {
+      "description": "Target of an executable contribution within the artifact.",
+      "type": "object",
+      "properties": {
+        "entrypoint": {
+          "description": "Portable path relative to the artifact root.",
+          "type": "string"
+        },
+        "mode": {
+          "description": "Process interaction mode.",
+          "$ref": "#/$defs/DispatchMode"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "entrypoint",
+        "mode"
+      ]
+    },
+    "ModuleId": {
+      "description": "Qualified publisher/name identity whose derived namespace fits 64 bytes.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*/[a-z][a-z0-9-]*$"
+    },
+    "ProfileContribution": {
+      "description": "A named profile composed of commands, servers and elements.",
+      "type": "object",
+      "properties": {
+        "members": {
+          "description": "Contributions selected by the profile.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ContributionRef"
+          }
+        },
+        "name": {
+          "description": "Name used by contribution references.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "members"
+      ]
+    },
+    "SecretDeclaration": {
+      "description": "Name of a secret in the module's derived namespace.",
+      "type": "object",
+      "properties": {
+        "description": {
+          "description": "Static purpose shown for this secret.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Secret name the host may qualify after admission.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "description"
+      ]
+    },
+    "ServerContribution": {
+      "description": "Explicitly selectable server declaration.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "description": "Name used by contribution references.",
+          "type": "string"
+        },
+        "requires_config": {
+          "description": "Config names the server requires.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "requires_secrets": {
+          "description": "Secret names the server requires.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "type": "string"
+          }
+        },
+        "start": {
+          "description": "Process that starts the server.",
+          "$ref": "#/$defs/Executable"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "start"
+      ]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"protocol_version":1,"request_id":"fixture-1","message":{"invoke":{"command_path":["fixture","report"],"argv":["","two words","--literal","Grüße","line\nfeed","$HOME"]}}}
