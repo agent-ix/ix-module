@@ -46,7 +46,17 @@ fn agent_ix_names_and_their_look_alikes_are_reserved() {
         "aqentix",
         "agen7ix",
         "agent-ix-labs",
+        "agentix-labs",
+        "my-agent-ix",
+        "agent-iix",
+        "agent-ilx",
+        "agent-lix",
+        "agentiix",
+        "aagenttix",
         "i-x",
+        "my-i-x",
+        "iix",
+        "iix-tools",
         "ix-",
         "lx",
         "ix-tools",
@@ -60,7 +70,19 @@ fn agent_ix_names_and_their_look_alikes_are_reserved() {
             "{name}"
         );
     }
-    for name in ["matrix", "unix-tools", "phoenix", "lxc", "agentic", "agent"] {
+    for name in [
+        "matrix",
+        "unix-tools",
+        "lxc",
+        "agentic",
+        "agent",
+        "agent-ixia",
+        "agent-lxc",
+        "agent-lxd",
+        "agent-lxml",
+        "magentix",
+        "reagentix",
+    ] {
         assert_eq!(check_claim(name, []), Ok(()), "{name}");
     }
 }

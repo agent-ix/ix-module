@@ -63,24 +63,36 @@ pub fn check_claim<'a>(
     Ok(())
 }
 
-/// Whether `name` is an Agent IX name or a look-alike of one.
+/// Whether a part of `name`, or several parts in a row, read as an Agent IX name.
 #[implements("FR-003-AC-2")]
 fn is_reserved(name: &str) -> bool {
-    let folded = fold(name);
-    folded.contains("agentix") || folded == "ix" || name.split('-').any(|part| fold(part) == "ix")
+    let parts: Vec<&str> = name.split('-').collect();
+    (1..=parts.len())
+        .flat_map(|length| parts.windows(length))
+        .any(|run| {
+            let folded = fold(&run.concat());
+            RESERVED_PUBLISHERS
+                .iter()
+                .any(|reserved| fold(reserved) == folded)
+        })
 }
 
-/// Drops hyphens and replaces characters that read like a letter of a reserved name.
+/// Drops hyphens, replaces characters that read like a letter of a reserved name, and reduces
+/// each run of one character to a single one.
 fn fold(text: &str) -> String {
-    text.chars()
-        .filter(|character| *character != '-')
-        .map(|character| match character {
+    let mut folded = String::with_capacity(text.len());
+    for character in text.chars().filter(|character| *character != '-') {
+        let character = match character {
             '1' | 'l' => 'i',
             '3' => 'e',
             '4' => 'a',
             '6' | '9' | 'q' => 'g',
             '7' => 't',
             other => other,
-        })
-        .collect()
+        };
+        if !folded.ends_with(character) {
+            folded.push(character);
+        }
+    }
+    folded
 }
