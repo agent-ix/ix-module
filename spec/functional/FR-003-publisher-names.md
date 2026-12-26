@@ -54,8 +54,8 @@ A name is reserved if one of these conditions is true:
 
 The letters `ix` inside a longer part do not reserve a name, so `matrix` and
 `unix-tools` are valid claims. The rule finds no spelling mistakes, such as
-`agnetix`. The person who reviews a claim can refuse
-a name that this check accepts.
+`agnetix`. The person who reviews a claim can refuse a name that this check
+accepts.
 
 ### Names are never reassigned
 

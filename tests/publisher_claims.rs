@@ -13,7 +13,15 @@ fn a_claim_follows_the_module_grammar_and_leaves_room_for_a_module() {
     }
     let too_long = "a".repeat(56);
     for name in [
-        "", "Acme", "2acme", "-acme", "ac_me", "acme.io", "acme/tool", "acmé", &too_long,
+        "",
+        "Acme",
+        "2acme",
+        "-acme",
+        "ac_me",
+        "acme.io",
+        "acme/tool",
+        "acmé",
+        &too_long,
     ] {
         assert_eq!(
             check_claim(name, []),
