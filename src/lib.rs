@@ -8,3 +8,4 @@
 /// Versioned module manifest contract.
 pub mod manifest;
 pub mod protocol;
+pub mod publisher;

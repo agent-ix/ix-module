@@ -75,6 +75,7 @@ fn artifact(paths: &[&str]) -> tempfile::TempDir {
     "FR-001-AC-2",
     "FR-001-AC-4",
     "FR-001-AC-5",
+    "FR-003-AC-4",
     "FR-047-AC-7"
 )]
 #[test]
