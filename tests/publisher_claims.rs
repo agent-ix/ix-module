@@ -104,7 +104,11 @@ fn a_claimed_name_is_never_assigned_again() {
 #[trace("FR-003-AC-1", "FR-003-AC-2", "FR-003-AC-3")]
 #[test]
 fn each_refusal_has_the_documented_code() {
-    let code = |name| check_claim(name, ["acme", "agent-ix"]).unwrap_err().as_str();
+    let code = |name| {
+        check_claim(name, ["acme", "agent-ix"])
+            .unwrap_err()
+            .as_str()
+    };
     assert_eq!(code("Agent-IX"), "invalid_name");
     assert_eq!(code("agent-ix"), "reserved_name");
     assert_eq!(code("acme"), "claimed_name");
