@@ -44,18 +44,23 @@ replaced:
 | `6`, `9`, `q` | `g` |
 | `7` | `t` |
 
-A name is reserved if one of these conditions is true:
+After the replacement, each run of one character becomes a single character. The
+folded form of `agent-ilx` is therefore `agentix`.
 
-- Its folded form contains `agentix`. Examples are `agentix`, `agent-lx`,
-  `ag3nt-ix` and `agent-ix-labs`.
-- Its folded form is `ix`. An example is `i-x`.
-- The folded form of one of its parts between hyphens is `ix`. Examples are
-  `ix-tools` and `my-lx`.
+The hyphens divide a name into parts. A name is reserved if one part, or several
+parts in a row joined together, have the folded form `agentix` or `ix`.
 
-The letters `ix` inside a longer part do not reserve a name, so `matrix` and
-`unix-tools` are valid claims. The rule finds no spelling mistakes, such as
-`agnetix`. The person who reviews a claim can refuse a name that this check
-accepts.
+| Refused | Reason |
+|---|---|
+| `agentix`, `ag3nt-ix`, `agent-lx`, `agent-iix` | All parts together fold to `agentix`. |
+| `agentix-labs`, `my-agent-ix` | Some parts fold to `agentix`. |
+| `i-x`, `iix`, `ix-tools`, `my-lx` | Some parts fold to `ix`. |
+
+A longer part that contains one of these texts does not reserve a name, so
+`matrix`, `unix-tools`, `agent-ixia`, `agent-lxc` and `magentix` are valid claims.
+The rule finds no spelling mistakes, such as `agnetix`, and no added text without
+a hyphen, such as `ixtools`. The person who reviews a claim can refuse a name that
+this check accepts.
 
 ### Names are never reassigned
 
@@ -69,7 +74,7 @@ withdrawals that carry the name keep their meaning.
 | ID | Criteria | Verification |
 |----|----------|--------------|
 | FR-003-AC-1 | Names of the module grammar up to 55 bytes are accepted. An empty name, an uppercase letter, a leading digit or hyphen, an underscore, a dot, a slash, a non-ASCII letter and a name of 56 bytes are refused with `invalid_name`. | Test |
-| FR-003-AC-2 | `agent-ix`, `ix` and names that meet each look-alike condition, with each replaced character, are refused with `reserved_name`. Names with `ix` inside a longer part, and `agentic`, are accepted. | Test |
+| FR-003-AC-2 | `agent-ix`, `ix` and names where one part, or several joined parts, fold to `agentix` or `ix` are refused with `reserved_name`. The refused names cover each replaced character and a repeated character. `agentic` and names that contain `agentix` or `ix` only inside a longer part are accepted. | Test |
 | FR-003-AC-3 | A name that was claimed before is refused with `claimed_name`. Another name is accepted with the same earlier claims. | Test |
 | FR-003-AC-4 | A manifest of the publisher `agent-ix` passes admission. | Test |
 
