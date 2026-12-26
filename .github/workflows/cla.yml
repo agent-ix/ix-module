@@ -6,7 +6,7 @@ name: CLA Assistant Lite
 # own automatic GITHUB_TOKEN -- no cross-repo secret required.
 on:
   pull_request_target:
-    types: [opened, synchronize, closed]
+    types: [opened, synchronize, reopened, closed]
   issue_comment:
     types: [created]
 
@@ -19,4 +19,5 @@ permissions:
 
 jobs:
   cla:
+    if: github.event_name != 'issue_comment' || github.event.issue.pull_request != null
     uses: agent-ix/.github/.github/workflows/cla-assistant-lite.yml@main
